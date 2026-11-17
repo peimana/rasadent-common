@@ -33,4 +33,29 @@ enum InvoiceDetailStatusEnum: int
      * when item is delivered to courier to send
      */
     case SENT = 3;
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::EXPIRED => 'منقضی شده',
+            self::REJECTED => 'رد شده',
+            self::WAITING => 'در انتظار تایید',
+            self::APPROVED => 'تایید شده',
+            self::PREPARING => 'در حال آماده‌سازی',
+            self::SENT => 'ارسال شده',
+        };
+    }
+
+    public static function tryFromValue(mixed $value): ?self
+    {
+        if ($value instanceof self) {
+            return $value;
+        }
+
+        if ($value !== null && is_numeric($value)) {
+            return self::tryFrom((int) $value);
+        }
+
+        return null;
+    }
 }
