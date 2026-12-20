@@ -3,14 +3,17 @@
 namespace Rasadent\Common\Nibaak\DTOs;
 
 use ArrayAccess;
+use Rasadent\Common\Nibaak\Enums\NibaakFollowTypeEnum;
 
 class NibaakTaskData implements ArrayAccess
 {
+    public ?string $followTypeCode;
+
     public function __construct(
         public string $title,
         public string $customerName,
         public string $customerMobile,
-        public ?string $followTypeCode = null,
+        NibaakFollowTypeEnum|string|null $followTypeCode = null,
         public ?string $externalId = null,
         public ?string $description = null,
         public ?string $wiki = null,
@@ -20,6 +23,9 @@ class NibaakTaskData implements ArrayAccess
         public string $feed = 'external-system',
         public ?string $dueDate = null,
     ) {
+        $this->followTypeCode = $followTypeCode instanceof NibaakFollowTypeEnum
+            ? $followTypeCode->value
+            : $followTypeCode;
         $this->dueDate = $dueDate ?? date('Y-m-d H:i:s');
     }
 
@@ -92,7 +98,7 @@ class NibaakTaskData implements ArrayAccess
     {
         match ($offset) {
             'title' => $this->title = (string) $value,
-            'follow_type_code' => $this->followTypeCode = $value,
+            'follow_type_code' => $this->followTypeCode = $value instanceof NibaakFollowTypeEnum ? $value->value : $value,
             'external_id' => $this->externalId = $value,
             'description' => $this->description = $value,
             'priority' => $this->priority = (string) $value,
