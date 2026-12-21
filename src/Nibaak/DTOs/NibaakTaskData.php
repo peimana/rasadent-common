@@ -22,6 +22,7 @@ class NibaakTaskData implements ArrayAccess
         public string $status = 'open',
         public string $feed = 'external-system',
         public ?string $dueDate = null,
+        public ?array $meta = null,
     ) {
         $this->followTypeCode = $followTypeCode instanceof NibaakFollowTypeEnum
             ? $followTypeCode->value
@@ -51,6 +52,7 @@ class NibaakTaskData implements ArrayAccess
             status: $data['status'] ?? 'open',
             feed: $data['feed'] ?? 'external-system',
             dueDate: $data['due_date'] ?? $data['date'] ?? null,
+            meta: isset($data['meta']) && is_array($data['meta']) ? $data['meta'] : null,
         );
     }
 
@@ -59,7 +61,7 @@ class NibaakTaskData implements ArrayAccess
      */
     public function toArray(): array
     {
-        return [
+        $payload = [
             'follow_type_code' => $this->followTypeCode,
             'external_id' => $this->externalId,
             'title' => $this->title,
@@ -75,6 +77,12 @@ class NibaakTaskData implements ArrayAccess
             'feed' => $this->feed,
             'suggestion' => $this->suggestion,
         ];
+
+        if ($this->meta !== null) {
+            $payload['meta'] = $this->meta;
+        }
+
+        return $payload;
     }
 
     /*
@@ -107,6 +115,7 @@ class NibaakTaskData implements ArrayAccess
             'wiki' => $this->wiki = $value,
             'feed' => $this->feed = (string) $value,
             'suggestion' => $this->suggestion = $value,
+            'meta' => $this->meta = is_array($value) ? $value : null,
             'customer' => [
                 $this->customerName = is_array($value) ? ($value['name'] ?? '') : '',
                 $this->customerMobile = is_array($value) ? (string) ($value['mobile'] ?? '') : '',
